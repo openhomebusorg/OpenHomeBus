@@ -75,25 +75,19 @@ OpenHomeBus is a 4-wire bus system carrying **48 V DC power** alongside a high-s
 
 ---
 
-## Repository Structure
+## Repositories
 
-```
-├── concept.md              # Full system concept & specification
-├── specs/                  # Detailed technical specifications
-│   ├── hardware/           #   Physical layer, controller, nodes
-│   ├── protocol/           #   Protocol stack (L2–L5), addressing, timing
-│   ├── software/           #   Firmware architecture, OTA, HA integration
-│   └── security/           #   Encryption, compliance, electrical safety
-├── schematics/
-│   ├── ohb-controller.*    # Controller (line master) schematic + docs
-│   └── ohb-node-io.*       # Generic I/O node schematic + docs
-├── website/                # Project website (Next.js 15 / Tailwind 4)
-│   ├── app/                #   Pages & routing
-│   ├── components/         #   Shared UI components
-│   ├── sections/           #   Landing page sections
-│   └── public/             #   Static assets
-└── index.html              # Legacy landing page redirect
-```
+The project is split across dedicated repositories under the [OpenHomeBusorg](https://github.com/openhomebusorg) organisation:
+
+| Repository | Description |
+| --- | --- |
+| **[OpenHomeBus](https://github.com/openhomebusorg/OpenHomeBus)** | Meta — project overview, concept & principles (this repo) |
+| **[specifications](https://github.com/openhomebusorg/specifications)** | Technical specs — protocol stack, hardware, security, software architecture |
+| **[firmware](https://github.com/openhomebusorg/firmware)** | Embedded firmware — ESP32-S3 controller, STM32G0 I/O node, shared protocol library |
+| **[schematics](https://github.com/openhomebusorg/schematics)** | CircuiTikZ hardware schematics for controller and I/O nodes |
+| **[home-assistant-addon](https://github.com/openhomebusorg/home-assistant-addon)** | Home Assistant add-on with MQTT bridge, device registry & web dashboard |
+| **[website](https://github.com/openhomebusorg/website)** | Project website — Next.js 15, Tailwind 4, interactive demos & docs |
+| **[branding](https://github.com/openhomebusorg/branding)** | Logos, icons and wordmarks |
 
 ---
 
