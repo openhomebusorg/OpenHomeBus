@@ -1,0 +1,52 @@
+# Dependencies
+node_modules/
+
+# Next.js
+website/.next/
+website/out/
+
+# Production build
+build/
+dist/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# LaTeX auxiliary files
+schematics/*.aux
+schematics/*.log
+schematics/*.out
+schematics/*.toc
+schematics/*.synctex.gz
+schematics/*.fls
+schematics/*.fdb_latexmk
+
+# Debug logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# TypeScript
+*.tsbuildinfo
+
+# PlatformIO
+software/**/include/wifi_credentials.h
+software/**/.pio/
+software/**/sdkconfig.esp32s3*
+software/**/managed_components/
+
+# Vercel
+.vercel

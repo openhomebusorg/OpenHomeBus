@@ -1,0 +1,2625 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OpenHomeBus — Open IP-Native Building Automation</title>
+    <style>
+      /* ── Reset & Base ──────────────────────────────────────── */
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      :root {
+        --white: #fff;
+        --off: #f7f7f7;
+        --ghost: #ececec;
+        --mid: #b0b0b0;
+        --dark: #1a1a1a;
+        --black: #0a0a0a;
+        --accent: #ff5c00;
+        --accent2: #ff8a3d;
+        --wire-red: #c0392b;
+        --wire-black: #222;
+        --wire-yellow: #f1c40f;
+        --wire-white: #ccc;
+        --mono: "SF Mono", "JetBrains Mono", "Fira Code", monospace;
+        --sans: "Inter", "Helvetica Neue", Arial, sans-serif;
+        --serif: "Playfair Display", Georgia, serif;
+      }
+      html {
+        scroll-behavior: smooth;
+        overflow-x: hidden;
+        font-size: 16px;
+      }
+      body {
+        font-family: var(--sans);
+        color: var(--dark);
+        background: var(--white);
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      img {
+        max-width: 100%;
+        display: block;
+      }
+
+      /* ── Typography ────────────────────────────────────────── */
+      .t-huge {
+        font-size: clamp(3rem, 8vw, 7.5rem);
+        font-weight: 900;
+        line-height: 0.92;
+        letter-spacing: -0.04em;
+      }
+      .t-big {
+        font-size: clamp(2rem, 4vw, 3.5rem);
+        font-weight: 800;
+        line-height: 1.05;
+        letter-spacing: -0.03em;
+      }
+      .t-mid {
+        font-size: clamp(1.1rem, 2vw, 1.5rem);
+        font-weight: 400;
+        line-height: 1.5;
+      }
+      .t-small {
+        font-size: 0.85rem;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .t-mono {
+        font-family: var(--mono);
+        font-size: 0.8rem;
+        letter-spacing: 0.02em;
+      }
+      .t-accent {
+        color: var(--accent);
+      }
+
+      /* ── Layout helpers ────────────────────────────────────── */
+      .container {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 0 clamp(1.5rem, 4vw, 4rem);
+      }
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3rem;
+      }
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2rem;
+      }
+      .grid-4 {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1.5rem;
+      }
+      @media (max-width: 900px) {
+        .grid-2,
+        .grid-3,
+        .grid-4 {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* ── Navigation ────────────────────────────────────────── */
+      nav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 1000;
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(20px);
+        border-bottom: 1px solid var(--ghost);
+        transition: transform 0.3s;
+      }
+      nav .inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 0.8rem clamp(1.5rem, 4vw, 4rem);
+      }
+      nav .logo {
+        font-weight: 900;
+        font-size: 1.1rem;
+        letter-spacing: -0.02em;
+      }
+      nav .logo span {
+        color: var(--accent);
+      }
+      nav .links {
+        display: flex;
+        gap: 2rem;
+      }
+      nav .links a {
+        font-size: 0.8rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--mid);
+        transition: color 0.2s;
+      }
+      nav .links a:hover {
+        color: var(--dark);
+      }
+      @media (max-width: 700px) {
+        nav .links {
+          display: none;
+        }
+      }
+
+      /* ── Hero ──────────────────────────────────────────────── */
+      .hero {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        position: relative;
+        padding-top: 5rem;
+        overflow: hidden;
+      }
+      .hero .container {
+        position: relative;
+        z-index: 2;
+      }
+      .hero-label {
+        display: inline-block;
+        border: 2px solid var(--dark);
+        padding: 0.35rem 1rem;
+        margin-bottom: 2rem;
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+      .hero h1 {
+        max-width: 14ch;
+      }
+      .hero-sub {
+        max-width: 50ch;
+        margin-top: 1.5rem;
+        color: #555;
+      }
+      .hero-specs {
+        display: flex;
+        gap: 3rem;
+        margin-top: 3.5rem;
+        flex-wrap: wrap;
+      }
+      .hero-spec {
+        border-left: 3px solid var(--accent);
+        padding-left: 1rem;
+      }
+      .hero-spec .val {
+        font-size: 2rem;
+        font-weight: 900;
+        letter-spacing: -0.02em;
+      }
+      .hero-spec .lbl {
+        font-size: 0.7rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--mid);
+        margin-top: 0.15rem;
+      }
+
+      /* Bus wire animation */
+      .hero-wires {
+        position: absolute;
+        right: -5%;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 55%;
+        height: 80%;
+        z-index: 1;
+        opacity: 0.12;
+        pointer-events: none;
+      }
+      .hero-wires svg {
+        width: 100%;
+        height: 100%;
+      }
+      .wire-path {
+        fill: none;
+        stroke-width: 3;
+        stroke-linecap: square;
+        stroke-dasharray: 12 8;
+        animation: wirePulse 3s linear infinite;
+      }
+      @keyframes wirePulse {
+        to {
+          stroke-dashoffset: -40;
+        }
+      }
+
+      /* ── Scroll reveal ─────────────────────────────────────── */
+      .reveal {
+        opacity: 0;
+        transform: translateY(40px);
+        transition:
+          opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .reveal.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .reveal-delay-1 {
+        transition-delay: 0.1s;
+      }
+      .reveal-delay-2 {
+        transition-delay: 0.2s;
+      }
+      .reveal-delay-3 {
+        transition-delay: 0.3s;
+      }
+
+      /* ── Sections ──────────────────────────────────────────── */
+      section {
+        padding: clamp(4rem, 10vw, 9rem) 0;
+      }
+      section.dark {
+        background: var(--black);
+        color: var(--white);
+      }
+      section.dark .t-accent {
+        color: var(--accent2);
+      }
+      section.off {
+        background: var(--off);
+      }
+      .section-label {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 3rem;
+      }
+      .section-label .num {
+        font-family: var(--mono);
+        font-size: 0.75rem;
+        color: var(--accent);
+        font-weight: 700;
+      }
+      .section-label .line {
+        flex: 0 0 3rem;
+        height: 1px;
+        background: var(--accent);
+      }
+      .section-label .txt {
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--mid);
+      }
+
+      /* ── Wire Diagram (interactive) ────────────────────────── */
+      .wire-diagram {
+        display: flex;
+        align-items: stretch;
+        gap: 0;
+        margin: 3rem 0;
+        border: 1px solid var(--ghost);
+        position: relative;
+        overflow: hidden;
+      }
+      .wire-label {
+        writing-mode: vertical-lr;
+        text-orientation: mixed;
+        padding: 1rem 0.6rem;
+        font-size: 0.65rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--white);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .wire-label.wr {
+        background: var(--wire-red);
+      }
+      .wire-label.wb {
+        background: var(--wire-black);
+      }
+      .wire-label.wy {
+        background: var(--wire-yellow);
+        color: var(--dark);
+      }
+      .wire-label.ww {
+        background: var(--wire-white);
+        color: var(--dark);
+        border-right: 1px solid var(--ghost);
+      }
+      .wire-info {
+        flex: 1;
+        padding: 1.5rem 2rem;
+      }
+      .wire-info h4 {
+        font-size: 0.95rem;
+        font-weight: 800;
+        margin-bottom: 0.3rem;
+      }
+      .wire-info p {
+        font-size: 0.8rem;
+        color: #666;
+        line-height: 1.5;
+      }
+
+      /* ── Spec Cards ────────────────────────────────────────── */
+      .spec-card {
+        background: var(--white);
+        border: 1px solid var(--ghost);
+        padding: 2rem;
+        position: relative;
+        transition:
+          border-color 0.25s,
+          box-shadow 0.25s;
+        cursor: default;
+      }
+      .spec-card:hover {
+        border-color: var(--accent);
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+      }
+      .spec-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 3px;
+        height: 100%;
+        background: var(--accent);
+        transform: scaleY(0);
+        transform-origin: top;
+        transition: transform 0.3s;
+      }
+      .spec-card:hover::before {
+        transform: scaleY(1);
+      }
+      .spec-card .icon {
+        font-size: 1.6rem;
+        margin-bottom: 1rem;
+      }
+      .spec-card h3 {
+        font-size: 1rem;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+      }
+      .spec-card p {
+        font-size: 0.8rem;
+        color: #666;
+        line-height: 1.55;
+      }
+      .spec-card .val-big {
+        font-size: 2.2rem;
+        font-weight: 900;
+        color: var(--accent);
+        margin: 0.6rem 0;
+      }
+
+      section.dark .spec-card {
+        background: rgba(255, 255, 255, 0.04);
+        border-color: rgba(255, 255, 255, 0.08);
+      }
+      section.dark .spec-card:hover {
+        border-color: var(--accent);
+      }
+      section.dark .spec-card p {
+        color: rgba(255, 255, 255, 0.5);
+      }
+
+      /* ── Protocol Stack ────────────────────────────────────── */
+      .stack {
+        max-width: 600px;
+        margin: 0 auto;
+      }
+      .stack-layer {
+        border: 1px solid var(--ghost);
+        padding: 1.2rem 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1.2rem;
+        cursor: pointer;
+        transition:
+          background 0.2s,
+          border-color 0.2s;
+        position: relative;
+      }
+      .stack-layer:not(:last-child) {
+        border-bottom: none;
+      }
+      .stack-layer:hover {
+        background: var(--off);
+        border-color: var(--accent);
+      }
+      .stack-layer .layer-n {
+        font-family: var(--mono);
+        font-size: 0.65rem;
+        font-weight: 700;
+        color: var(--accent);
+        min-width: 1.4rem;
+      }
+      .stack-layer .layer-name {
+        font-weight: 700;
+        font-size: 0.9rem;
+        flex: 1;
+      }
+      .stack-layer .layer-tech {
+        font-family: var(--mono);
+        font-size: 0.7rem;
+        color: var(--mid);
+        text-align: right;
+      }
+      .stack-layer .layer-detail {
+        display: none;
+        width: 100%;
+        padding-top: 0.8rem;
+        font-size: 0.8rem;
+        color: #666;
+        line-height: 1.6;
+        border-top: 1px solid var(--ghost);
+        margin-top: 0.8rem;
+      }
+      .stack-layer.open .layer-detail {
+        display: block;
+      }
+      .stack-layer .expand-icon {
+        font-size: 0.7rem;
+        color: var(--mid);
+        transition: transform 0.2s;
+      }
+      .stack-layer.open .expand-icon {
+        transform: rotate(45deg);
+      }
+
+      /* ── Frame Diagram ─────────────────────────────────────── */
+      .frame-visual {
+        display: flex;
+        margin: 2rem 0;
+        overflow-x: auto;
+      }
+      .frame-field {
+        padding: 0.8rem 0.6rem;
+        text-align: center;
+        border: 1px solid var(--ghost);
+        border-right: none;
+        min-width: 70px;
+        position: relative;
+        transition: background 0.2s;
+      }
+      .frame-field:last-child {
+        border-right: 1px solid var(--ghost);
+      }
+      .frame-field:hover {
+        background: var(--off);
+      }
+      .frame-field .fname {
+        font-weight: 700;
+        font-size: 0.75rem;
+        margin-bottom: 0.3rem;
+      }
+      .frame-field .fsize {
+        font-family: var(--mono);
+        font-size: 0.65rem;
+        color: var(--accent);
+      }
+      .frame-field .fhex {
+        font-family: var(--mono);
+        font-size: 0.6rem;
+        color: var(--mid);
+        margin-top: 0.2rem;
+      }
+      .frame-field.highlight {
+        background: rgba(255, 92, 0, 0.06);
+      }
+
+      /* ── Comparison Table ──────────────────────────────────── */
+      .comp-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.8rem;
+        margin-top: 2rem;
+      }
+      .comp-table th,
+      .comp-table td {
+        padding: 0.8rem 1rem;
+        text-align: left;
+        border-bottom: 1px solid var(--ghost);
+      }
+      .comp-table th {
+        font-size: 0.65rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--mid);
+      }
+      .comp-table td {
+        font-weight: 500;
+      }
+      .comp-table tr:hover td {
+        background: var(--off);
+      }
+      .comp-table .ohb-col {
+        background: rgba(255, 92, 0, 0.04);
+        font-weight: 700;
+        color: var(--accent);
+      }
+      .comp-table thead th.ohb-col {
+        color: var(--accent);
+        border-bottom: 2px solid var(--accent);
+      }
+      @media (max-width: 700px) {
+        .comp-table {
+          font-size: 0.65rem;
+        }
+        .comp-table th,
+        .comp-table td {
+          padding: 0.5rem;
+        }
+      }
+
+      /* ── Topology SVG ──────────────────────────────────────── */
+      .topo-wrap {
+        margin: 2rem 0;
+        position: relative;
+      }
+      .topo-tabs {
+        display: flex;
+        gap: 0;
+        margin-bottom: 0;
+      }
+      .topo-tab {
+        padding: 0.6rem 1.5rem;
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        cursor: pointer;
+        border: 1px solid var(--ghost);
+        border-bottom: none;
+        background: var(--off);
+        color: var(--mid);
+        transition:
+          background 0.2s,
+          color 0.2s;
+      }
+      .topo-tab.active {
+        background: var(--white);
+        color: var(--dark);
+        border-bottom: 1px solid var(--white);
+        margin-bottom: -1px;
+        position: relative;
+        z-index: 1;
+      }
+      .topo-canvas {
+        border: 1px solid var(--ghost);
+        padding: 2rem;
+        min-height: 180px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--white);
+      }
+      .topo-canvas svg {
+        max-width: 100%;
+        height: auto;
+      }
+      .topo-canvas .hidden {
+        display: none;
+      }
+
+      /* ── Timeline / Roadmap ────────────────────────────────── */
+      .roadmap {
+        display: flex;
+        gap: 0;
+        position: relative;
+      }
+      .roadmap::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: var(--ghost);
+      }
+      .phase {
+        flex: 1;
+        padding-top: 2rem;
+        position: relative;
+        padding-right: 2rem;
+      }
+      .phase::before {
+        content: "";
+        position: absolute;
+        top: -5px;
+        left: 0;
+        width: 13px;
+        height: 13px;
+        background: var(--accent);
+        clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+      }
+      .phase .phase-label {
+        font-family: var(--mono);
+        font-size: 0.65rem;
+        color: var(--accent);
+        font-weight: 700;
+        margin-bottom: 0.6rem;
+      }
+      .phase h4 {
+        font-size: 1rem;
+        font-weight: 800;
+        margin-bottom: 0.6rem;
+      }
+      .phase ul {
+        list-style: none;
+        font-size: 0.8rem;
+        color: #666;
+        line-height: 1.8;
+      }
+      .phase ul li::before {
+        content: "—";
+        margin-right: 0.5rem;
+        color: var(--accent);
+      }
+      @media (max-width: 700px) {
+        .roadmap {
+          flex-direction: column;
+          gap: 2rem;
+        }
+        .roadmap::before {
+          width: 3px;
+          height: 100%;
+          top: 0;
+          left: 5px;
+          right: auto;
+        }
+        .phase {
+          padding-left: 2rem;
+          padding-top: 0;
+        }
+        .phase::before {
+          top: 0;
+          left: 0;
+        }
+      }
+
+      /* ── Hardware Cards ────────────────────────────────────── */
+      .hw-card {
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        padding: 2rem;
+        position: relative;
+        overflow: hidden;
+      }
+      .hw-card::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        width: 80px;
+        height: 80px;
+        background: var(--accent);
+        opacity: 0.06;
+        clip-path: polygon(100% 0, 100% 100%, 0 100%);
+      }
+      .hw-card .hw-name {
+        font-size: 0.65rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin-bottom: 0.8rem;
+      }
+      .hw-card h3 {
+        font-size: 1.2rem;
+        font-weight: 800;
+        margin-bottom: 1rem;
+      }
+      .hw-card .hw-specs {
+        list-style: none;
+        font-family: var(--mono);
+        font-size: 0.75rem;
+        color: rgba(255, 255, 255, 0.55);
+        line-height: 2;
+      }
+      .hw-card .hw-specs span {
+        color: var(--white);
+        font-weight: 600;
+      }
+      .hw-card .hw-price {
+        margin-top: 1.2rem;
+        font-size: 1.6rem;
+        font-weight: 900;
+        color: var(--accent);
+      }
+
+      /* ── CTA Footer ────────────────────────────────────────── */
+      .cta {
+        text-align: center;
+        padding: clamp(5rem, 12vw, 10rem) 0;
+      }
+      .cta h2 {
+        margin-bottom: 1.5rem;
+      }
+      .cta p {
+        max-width: 50ch;
+        margin: 0 auto 2.5rem;
+        color: #666;
+      }
+      .btn {
+        display: inline-block;
+        padding: 0.9rem 2.5rem;
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        border: 2px solid var(--dark);
+        color: var(--dark);
+        transition:
+          background 0.25s,
+          color 0.25s;
+        cursor: pointer;
+        background: transparent;
+      }
+      .btn:hover {
+        background: var(--dark);
+        color: var(--white);
+      }
+      .btn.primary {
+        background: var(--accent);
+        color: var(--white);
+        border-color: var(--accent);
+      }
+      .btn.primary:hover {
+        background: var(--dark);
+        border-color: var(--dark);
+      }
+
+      footer {
+        background: var(--black);
+        color: rgba(255, 255, 255, 0.35);
+        padding: 2rem 0;
+        font-size: 0.7rem;
+        text-align: center;
+        letter-spacing: 0.05em;
+      }
+
+      /* ── Animated bus node pulse ───────────────────────────── */
+      .node-dot {
+        fill: var(--accent);
+        opacity: 0;
+        animation: nodePing 2.5s ease-in-out infinite;
+      }
+      @keyframes nodePing {
+        0%,
+        100% {
+          opacity: 0.3;
+          r: 4;
+        }
+        50% {
+          opacity: 1;
+          r: 6;
+        }
+      }
+
+      /* ── Diagonal section divider ──────────────────────────── */
+      .divider {
+        height: 80px;
+        position: relative;
+        overflow: hidden;
+        background: var(--white);
+      }
+      .divider::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 200%;
+        background: var(--black);
+        transform: skewY(-2deg);
+        transform-origin: bottom left;
+      }
+      .divider.reverse {
+        background: var(--black);
+      }
+      .divider.reverse::after {
+        background: var(--white);
+        transform: skewY(2deg);
+        transform-origin: bottom right;
+      }
+      .divider.to-off::after {
+        background: var(--off);
+      }
+      .divider.from-off {
+        background: var(--off);
+      }
+      .divider.from-off::after {
+        background: var(--white);
+      }
+
+      /* ── Security badges ───────────────────────────────────── */
+      .badge-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-top: 2rem;
+      }
+      .badge {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.6rem 1rem;
+        border: 1px solid var(--ghost);
+        font-size: 0.75rem;
+        font-weight: 600;
+      }
+      .badge .b-icon {
+        width: 28px;
+        height: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--accent);
+        color: var(--white);
+        font-size: 0.7rem;
+        font-weight: 900;
+        clip-path: polygon(
+          50% 0%,
+          100% 25%,
+          100% 75%,
+          50% 100%,
+          0% 75%,
+          0% 25%
+        );
+      }
+
+      /* ── Interactive bus viz ───────────────────────────────── */
+      .bus-interactive {
+        position: relative;
+        height: 120px;
+        margin: 3rem 0;
+        overflow: hidden;
+      }
+      .bus-line {
+        position: absolute;
+        top: 50%;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: var(--ghost);
+        transform: translateY(-50%);
+      }
+      .bus-line::before {
+        content: "";
+        position: absolute;
+        top: -1px;
+        left: 0;
+        height: 6px;
+        background: var(--accent);
+        animation: dataFlow 2s linear infinite;
+        width: 60px;
+      }
+      @keyframes dataFlow {
+        0% {
+          left: -60px;
+        }
+        100% {
+          left: 100%;
+        }
+      }
+      .bus-node {
+        position: absolute;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        cursor: pointer;
+        z-index: 2;
+      }
+      .bus-node .node-body {
+        width: 40px;
+        height: 40px;
+        background: var(--white);
+        border: 2px solid var(--dark);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--mono);
+        font-size: 0.6rem;
+        font-weight: 700;
+        transition:
+          border-color 0.2s,
+          background 0.2s;
+      }
+      .bus-node:hover .node-body {
+        border-color: var(--accent);
+        background: var(--accent);
+        color: var(--white);
+      }
+      .bus-node .node-label {
+        position: absolute;
+        top: -1.6rem;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 0.6rem;
+        font-weight: 700;
+        white-space: nowrap;
+        color: var(--mid);
+      }
+      .bus-node .node-tooltip {
+        position: absolute;
+        bottom: -3.5rem;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--dark);
+        color: var(--white);
+        padding: 0.4rem 0.8rem;
+        font-size: 0.65rem;
+        white-space: nowrap;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s;
+      }
+      .bus-node:hover .node-tooltip {
+        opacity: 1;
+      }
+      .bus-term {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 14px;
+        height: 24px;
+        border: 2px solid var(--accent);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--mono);
+        font-size: 0.45rem;
+        font-weight: 700;
+        color: var(--accent);
+      }
+      .bus-term.left {
+        left: 2%;
+      }
+      .bus-term.right {
+        right: 2%;
+      }
+
+      /* ── Scrollbar ─────────────────────────────────────────── */
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--off);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--mid);
+      }
+
+      /* ── Animated counter ──────────────────────────────────── */
+      .counter {
+        display: inline-block;
+      }
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <!-- ════════ NAV ════════ -->
+    <nav>
+      <div class="inner">
+        <div class="logo" style="display: flex; align-items: center; gap: 8px">
+          <svg
+            viewBox="0 0 240 234"
+            width="28"
+            height="28"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M80.499 234L225 234C233.114 234 239.789 227.458 239.995 219.372L240 219.016L240 128.906C240 120.642 235.242 109.11 229.394 103.268L130.606 4.38C124.788-1.461 115.242-1.461 109.394 4.38L10.606 103.238C4.788 109.08 0 120.612 0 128.876L0 218.986C0 227.219 6.758 234 15 234L68.499 234L68.499 214.847C64.914 212.77 62.501 208.893 62.501 204.455C62.501 200.018 64.914 196.141 68.499 194.064L68.499 95.847C64.914 93.77 62.501 89.893 62.501 85.455C62.501 78.833 67.878 73.455 74.501 73.455C81.124 73.455 86.501 78.833 86.501 85.455C86.501 89.894 84.086 93.773 80.499 95.849L80.499 138.955L141.849 138.955C148.129 138.925 154.149 136.415 158.579 131.965C163.009 127.515 165.499 121.485 165.499 115.205C165.499 108.925 163.009 102.895 158.579 98.445C154.149 93.995 148.129 91.485 141.849 91.455L120.893 91.455C118.817 95.041 114.939 97.455 110.501 97.455C103.878 97.455 98.501 92.078 98.501 85.455C98.501 78.833 103.878 73.455 110.501 73.455C114.939 73.455 118.817 75.87 120.893 79.455L141.859 79.455C151.339 79.485 160.399 83.275 167.079 89.975C173.749 96.665 177.499 105.745 177.499 115.205C177.499 124.665 173.749 133.745 167.079 140.436C165.375 142.144 163.517 143.664 161.522 144.955C163.517 146.247 165.375 147.767 167.079 149.475C173.749 156.165 177.499 165.245 177.499 174.705C177.499 184.165 173.749 193.245 167.079 199.936C160.399 206.635 151.339 210.425 141.879 210.455L120.893 210.455C118.817 214.041 114.939 216.455 110.501 216.455C103.878 216.455 98.501 211.078 98.501 204.455C98.501 197.833 103.878 192.455 110.501 192.455C114.939 192.455 118.817 194.87 120.893 198.455L141.849 198.455C148.129 198.425 154.149 195.915 158.579 191.465C163.009 187.015 165.499 180.985 165.499 174.705C165.499 168.425 163.009 162.395 158.579 157.945C154.139 153.495 148.119 150.975 141.839 150.955L80.499 150.955L80.499 194.062C84.086 196.138 86.501 200.017 86.501 204.455C86.501 208.894 84.086 212.773 80.499 214.849L80.499 234Z"
+              fill="var(--accent)"
+            />
+          </svg>
+          Open<span>Home</span>Bus
+        </div>
+        <div class="links">
+          <a href="#physical">Physical</a>
+          <a href="#protocol">Protocol</a>
+          <a href="#hardware">Hardware</a>
+          <a href="#compare">Compare</a>
+          <a href="#roadmap">Roadmap</a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- ════════ HERO ════════ -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-label">Open-Source Building Automation</div>
+        <h1 class="t-huge">
+          Open<br />Home<br /><span class="t-accent">Bus</span>
+        </h1>
+        <p class="hero-sub t-mid">
+          An IP-native, 4-wire bus system built for Home Assistant. Run a single
+          cable for hundreds of meters — power and data on one line. No
+          proprietary gateways. No expensive licenses.
+        </p>
+        <div class="hero-specs">
+          <div class="hero-spec">
+            <div class="val">
+              48<span style="font-size: 0.5em; font-weight: 600"> V DC</span>
+            </div>
+            <div class="lbl">Bus Voltage (SELV)</div>
+          </div>
+          <div class="hero-spec">
+            <div class="val">1 km</div>
+            <div class="lbl">Max Segment Length</div>
+          </div>
+          <div class="hero-spec">
+            <div class="val">
+              500<span style="font-size: 0.5em; font-weight: 600"> kbit/s</span>
+            </div>
+            <div class="lbl">Data Rate</div>
+          </div>
+          <div class="hero-spec">
+            <div class="val">
+              &lt;5<span style="font-size: 0.5em; font-weight: 600"> ms</span>
+            </div>
+            <div class="lbl">Switch Latency</div>
+          </div>
+        </div>
+      </div>
+      <!-- Decorative wires -->
+      <div class="hero-wires">
+        <svg viewBox="0 0 600 500" xmlns="http://www.w3.org/2000/svg">
+          <path
+            class="wire-path"
+            d="M0 80 Q150 60 300 100 T600 90"
+            stroke="var(--wire-red)"
+            style="animation-delay: 0s"
+          />
+          <path
+            class="wire-path"
+            d="M0 180 Q150 160 300 200 T600 190"
+            stroke="var(--wire-black)"
+            style="animation-delay: 0.4s"
+          />
+          <path
+            class="wire-path"
+            d="M0 300 Q150 280 300 320 T600 310"
+            stroke="var(--wire-yellow)"
+            style="animation-delay: 0.8s"
+          />
+          <path
+            class="wire-path"
+            d="M0 410 Q150 390 300 430 T600 420"
+            stroke="var(--wire-white)"
+            style="animation-delay: 1.2s"
+          />
+          <circle
+            class="node-dot"
+            cx="150"
+            cy="80"
+            style="animation-delay: 0s"
+          />
+          <circle
+            class="node-dot"
+            cx="350"
+            cy="100"
+            style="animation-delay: 0.6s"
+          />
+          <circle
+            class="node-dot"
+            cx="500"
+            cy="90"
+            style="animation-delay: 1.2s"
+          />
+          <circle
+            class="node-dot"
+            cx="200"
+            cy="300"
+            style="animation-delay: 0.3s"
+          />
+          <circle
+            class="node-dot"
+            cx="420"
+            cy="320"
+            style="animation-delay: 0.9s"
+          />
+        </svg>
+      </div>
+    </section>
+
+    <!-- ════════ DESIGN GOALS ════════ -->
+    <section class="off" id="goals">
+      <div class="container">
+        <div class="section-label reveal">
+          <span class="num">01</span><span class="line"></span
+          ><span class="txt">Design Goals</span>
+        </div>
+        <div class="grid-4">
+          <div class="spec-card reveal">
+            <div class="icon">↔</div>
+            <h3>Long Range</h3>
+            <p>
+              ≥ 1 000 m per segment on standard twisted-pair cable — cover
+              entire buildings without repeaters.
+            </p>
+          </div>
+          <div class="spec-card reveal reveal-delay-1">
+            <div class="icon">⬡</div>
+            <h3>IP-Native</h3>
+            <p>
+              Every device gets a real IP address. Standard TCP/UDP tooling
+              works out of the box — no proprietary gateways.
+            </p>
+          </div>
+          <div class="spec-card reveal reveal-delay-2">
+            <div class="icon">⌂</div>
+            <h3>HA First</h3>
+            <p>
+              Native MQTT auto-discovery. Devices appear in Home Assistant the
+              moment they join the bus.
+            </p>
+          </div>
+          <div class="spec-card reveal reveal-delay-3">
+            <div class="icon">◇</div>
+            <h3>Open &amp; Affordable</h3>
+            <p>
+              Fully open protocol &amp; hardware. Target BOM under €5 per node.
+              Free commissioning tools.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════ PHYSICAL LAYER ════════ -->
+    <section id="physical">
+      <div class="container">
+        <div class="section-label reveal">
+          <span class="num">02</span><span class="line"></span
+          ><span class="txt">Physical Layer</span>
+        </div>
+        <h2 class="t-big reveal">
+          Four wires.<br />One cable.<br /><span class="t-accent"
+            >Entire building.</span
+          >
+        </h2>
+        <p
+          class="t-mid reveal"
+          style="max-width: 55ch; margin-top: 1.2rem; color: #666"
+        >
+          Power and data on a single 4-wire cable. 48 V DC keeps it SELV-safe —
+          no electrician certification required in most jurisdictions.
+        </p>
+
+        <!-- Wire diagram -->
+        <div class="wire-diagram reveal" style="margin-top: 3rem">
+          <div class="wire-label wr">V+</div>
+          <div class="wire-info" style="border-bottom: 1px solid var(--ghost)">
+            <h4>Wire 1 — V+ (Red)</h4>
+            <p>
+              48 V DC bus supply. Powers all nodes on the segment. SELV-rated,
+              36–57 V operating range.
+            </p>
+          </div>
+        </div>
+        <div class="wire-diagram reveal" style="margin-top: -1px">
+          <div class="wire-label wb">GND</div>
+          <div class="wire-info" style="border-bottom: 1px solid var(--ghost)">
+            <h4>Wire 2 — GND (Black)</h4>
+            <p>
+              Power return and data reference. In 3-wire economy mode, also
+              carries Data B for short runs.
+            </p>
+          </div>
+        </div>
+        <div class="wire-diagram reveal" style="margin-top: -1px">
+          <div class="wire-label wy">A</div>
+          <div class="wire-info" style="border-bottom: 1px solid var(--ghost)">
+            <h4>Wire 3 — Data A (Yellow)</h4>
+            <p>
+              RS-485 differential data (+). 100 Ω characteristic impedance, NRZ
+              encoding at 500 kbit/s.
+            </p>
+          </div>
+        </div>
+        <div class="wire-diagram reveal" style="margin-top: -1px">
+          <div class="wire-label ww">B</div>
+          <div class="wire-info">
+            <h4>Wire 4 — Data B (White)</h4>
+            <p>
+              RS-485 differential data (−). Paired with Data A for noise-immune
+              communication over long distances.
+            </p>
+          </div>
+        </div>
+
+        <!-- Interactive bus visualization -->
+        <h3
+          class="t-small reveal"
+          style="margin-top: 4rem; margin-bottom: 0.5rem; color: var(--mid)"
+        >
+          Interactive Bus Segment
+        </h3>
+        <div class="bus-interactive reveal">
+          <div class="bus-line"></div>
+          <div class="bus-term left">120Ω</div>
+          <div class="bus-node" style="left: 12%">
+            <div class="node-label">Controller</div>
+            <div
+              class="node-body"
+              style="
+                background: var(--accent);
+                color: #fff;
+                border-color: var(--accent);
+              "
+            >
+              C
+            </div>
+            <div class="node-tooltip">
+              OHB Controller — IP Gateway + MQTT Broker
+            </div>
+          </div>
+          <div class="bus-node" style="left: 28%">
+            <div class="node-label">N1</div>
+            <div class="node-body">S</div>
+            <div class="node-tooltip">Sensor — Temp / Humidity / PIR</div>
+          </div>
+          <div class="bus-node" style="left: 44%">
+            <div class="node-label">N2</div>
+            <div class="node-body">L</div>
+            <div class="node-tooltip">Light — 4ch Dimmer Module</div>
+          </div>
+          <div class="bus-node" style="left: 60%">
+            <div class="node-label">N3</div>
+            <div class="node-body">R</div>
+            <div class="node-tooltip">Relay — 4ch Switch Actuator</div>
+          </div>
+          <div class="bus-node" style="left: 76%">
+            <div class="node-label">N4</div>
+            <div class="node-body">B</div>
+            <div class="node-tooltip">Blind — Shutter Control</div>
+          </div>
+          <div class="bus-node" style="left: 90%">
+            <div class="node-label">N5</div>
+            <div class="node-body">M</div>
+            <div class="node-tooltip">Meter — CT Clamp Energy</div>
+          </div>
+          <div class="bus-term right">120Ω</div>
+        </div>
+
+        <!-- Key specs grid -->
+        <div class="grid-3 reveal" style="margin-top: 3rem">
+          <div class="spec-card">
+            <h3>Signal Standard</h3>
+            <div class="val-big">RS-485</div>
+            <p>
+              TIA/EIA-485 differential half-duplex. MAX3485, SP3485, or THVD1450
+              transceivers. 120 Ω termination at each end.
+            </p>
+          </div>
+          <div class="spec-card">
+            <h3>Per-Node Power</h3>
+            <div class="val-big">≤ 2 W</div>
+            <p>
+              Bus-powered. Soft-start mandatory (&lt; 100 mA inrush). Higher
+              loads use local supply. 48 V → 3.3 V DC-DC on each node.
+            </p>
+          </div>
+          <div class="spec-card">
+            <h3>Nodes / Segment</h3>
+            <div class="val-big" data-count="256">256</div>
+            <p>
+              64 standard unit loads; up to 256 with ¼-UL transceivers.
+              Expandable via multi-segment routing.
+            </p>
+          </div>
+        </div>
+
+        <!-- Topology tabs -->
+        <h3 class="t-small reveal" style="margin-top: 4rem; color: var(--mid)">
+          Supported Topologies
+        </h3>
+        <div class="topo-wrap reveal">
+          <div class="topo-tabs">
+            <div class="topo-tab active" data-topo="line">Line</div>
+            <div class="topo-tab" data-topo="star">Star</div>
+            <div class="topo-tab" data-topo="tree">Tree</div>
+          </div>
+          <div class="topo-canvas">
+            <svg
+              id="topo-line"
+              viewBox="0 0 500 80"
+              width="500"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <line
+                x1="30"
+                y1="40"
+                x2="470"
+                y2="40"
+                stroke="#ddd"
+                stroke-width="3"
+              />
+              <rect
+                x="20"
+                y="28"
+                width="16"
+                height="24"
+                fill="none"
+                stroke="var(--accent)"
+                stroke-width="2"
+              />
+              <text
+                x="28"
+                y="44"
+                font-size="7"
+                fill="var(--accent)"
+                text-anchor="middle"
+                font-family="var(--mono)"
+                font-weight="700"
+              >
+                T
+              </text>
+              <rect
+                x="464"
+                y="28"
+                width="16"
+                height="24"
+                fill="none"
+                stroke="var(--accent)"
+                stroke-width="2"
+              />
+              <text
+                x="472"
+                y="44"
+                font-size="7"
+                fill="var(--accent)"
+                text-anchor="middle"
+                font-family="var(--mono)"
+                font-weight="700"
+              >
+                T
+              </text>
+              <rect
+                x="80"
+                y="24"
+                width="32"
+                height="32"
+                fill="var(--accent)"
+                stroke="none"
+              />
+              <text
+                x="96"
+                y="44"
+                font-size="9"
+                fill="#fff"
+                text-anchor="middle"
+                font-weight="700"
+              >
+                C
+              </text>
+              <rect
+                x="170"
+                y="24"
+                width="32"
+                height="32"
+                fill="#fff"
+                stroke="#1a1a1a"
+                stroke-width="2"
+              />
+              <text
+                x="186"
+                y="44"
+                font-size="9"
+                fill="#1a1a1a"
+                text-anchor="middle"
+                font-weight="700"
+              >
+                N1
+              </text>
+              <rect
+                x="260"
+                y="24"
+                width="32"
+                height="32"
+                fill="#fff"
+                stroke="#1a1a1a"
+                stroke-width="2"
+              />
+              <text
+                x="276"
+                y="44"
+                font-size="9"
+                fill="#1a1a1a"
+                text-anchor="middle"
+                font-weight="700"
+              >
+                N2
+              </text>
+              <rect
+                x="350"
+                y="24"
+                width="32"
+                height="32"
+                fill="#fff"
+                stroke="#1a1a1a"
+                stroke-width="2"
+              />
+              <text
+                x="366"
+                y="44"
+                font-size="9"
+                fill="#1a1a1a"
+                text-anchor="middle"
+                font-weight="700"
+              >
+                N3
+              </text>
+              <rect
+                x="420"
+                y="24"
+                width="32"
+                height="32"
+                fill="#fff"
+                stroke="#1a1a1a"
+                stroke-width="2"
+              />
+              <text
+                x="436"
+                y="44"
+                font-size="9"
+                fill="#1a1a1a"
+                text-anchor="middle"
+                font-weight="700"
+              >
+                N4
+              </text>
+              <text
+                x="250"
+                y="75"
+                font-size="8"
+                fill="#999"
+                text-anchor="middle"
+                font-family="var(--mono)"
+              >
+                up to 1 000 m — recommended for max distance
+              </text>
+            </svg>
+            <svg
+              id="topo-star"
+              class="hidden"
+              viewBox="0 0 500 160"
+              width="500"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <line
+                x1="250"
+                y1="80"
+                x2="100"
+                y2="30"
+                stroke="#ddd"
+                stroke-width="3"
+              />
+              <line
+                x1="250"
+                y1="80"
+                x2="400"
+                y2="30"
+                stroke="#ddd"
+                stroke-width="3"
+              />
+              <line
+                x1="250"
+                y1="80"
+                x2="100"
+                y2="130"
+                stroke="#ddd"
+                stroke-width="3"
+              />
+              <line
+                x1="250"
+                y1="80"
+                x2="400"
+                y2="130"
+                stroke="#ddd"
+                stroke-width="3"
+              />
+              <rect
+                x="234"
+                y="64"
+                width="32"
+                height="32"
+                fill="var(--accent)"
+              />
+              <text
+                x="250"
+                y="84"
+                font-size="9"
+                fill="#fff"
+                text-anchor="middle"
+                font-weight="700"
+              >
+                C
+              </text>
+              <rect
+                x="84"
+                y="14"
+                width="32"
+                height="32"
+                fill="#fff"
+                stroke="#1a1a1a"
+                stroke-width="2"
+              />
+              <text
+                x="100"
+                y="34"
+                font-size="9"
+                fill="#1a1a1a"
+                text-anchor="middle"
+                font-weight="700"
+              >
+                N1
+              </text>
+              <rect
+                x="384"
+                y="14"
+                width="32"
+                height="32"
+                fill="#fff"
+                stroke="#1a1a1a"
+                stroke-width="2"
+              />
+              <text
+                x="400"
+                y="34"
+                font-size="9"
+                fill="#1a1a1a"
+                text-anchor="middle"
+                font-weight="700"
+              >
+                N2
+              </text>
+              <rect
+                x="84"
+                y="114"
+                width="32"
+                height="32"
+                fill="#fff"
+                stroke="#1a1a1a"
+                stroke-width="2"
+              />
+              <text
+                x="100"
+                y="134"
+                font-size="9"
+                fill="#1a1a1a"
+                text-anchor="middle"
+                font-weight="700"
+              >
+                N3
+              </text>
+              <rect
+                x="384"
+                y="114"
+                width="32"
+                height="32"
+                fill="#fff"
+                stroke="#1a1a1a"
+                stroke-width="2"
+              />
+              <text
+                x="400"
+                y="134"
+                font-size="9"
+                fill="#1a1a1a"
+                text-anchor="middle"
+                font-weight="700"
+              >
+                N4
+              </text>
+              <text
+                x="250"
+                y="155"
+                font-size="8"
+                fill="#999"
+                text-anchor="middle"
+                font-family="var(--mono)"
+              >
+                junction box — stubs &lt; 300 m
+              </text>
+            </svg>
+            <svg
+              id="topo-tree"
+              class="hidden"
+              viewBox="0 0 500 130"
+              width="500"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <line
+                x1="30"
+                y1="40"
+                x2="470"
+                y2="40"
+                stroke="#ddd"
+                stroke-width="3"
+              />
+              <line
+                x1="220"
+                y1="40"
+                x2="170"
+                y2="100"
+                stroke="#ddd"
+                stroke-width="3"
+              />
+              <line
+                x1="220"
+                y1="40"
+                x2="270"
+                y2="100"
+                stroke="#ddd"
+                stroke-width="3"
+              />
+              <rect x="64" y="24" width="32" height="32" fill="var(--accent)" />
+              <text
+                x="80"
+                y="44"
+                font-size="9"
+                fill="#fff"
+                text-anchor="middle"
+                font-weight="700"
+              >
+                C
+              </text>
+              <rect
+                x="144"
+                y="24"
+                width="32"
+                height="32"
+                fill="#fff"
+                stroke="#1a1a1a"
+                stroke-width="2"
+              />
+              <text
+                x="160"
+                y="44"
+                font-size="9"
+                fill="#1a1a1a"
+                text-anchor="middle"
+                font-weight="700"
+              >
+                N1
+              </text>
+              <rect
+                x="300"
+                y="24"
+                width="32"
+                height="32"
+                fill="#fff"
+                stroke="#1a1a1a"
+                stroke-width="2"
+              />
+              <text
+                x="316"
+                y="44"
+                font-size="9"
+                fill="#1a1a1a"
+                text-anchor="middle"
+                font-weight="700"
+              >
+                N4
+              </text>
+              <rect
+                x="400"
+                y="24"
+                width="32"
+                height="32"
+                fill="#fff"
+                stroke="#1a1a1a"
+                stroke-width="2"
+              />
+              <text
+                x="416"
+                y="44"
+                font-size="9"
+                fill="#1a1a1a"
+                text-anchor="middle"
+                font-weight="700"
+              >
+                N5
+              </text>
+              <rect
+                x="154"
+                y="84"
+                width="32"
+                height="32"
+                fill="#fff"
+                stroke="#1a1a1a"
+                stroke-width="2"
+              />
+              <text
+                x="170"
+                y="104"
+                font-size="9"
+                fill="#1a1a1a"
+                text-anchor="middle"
+                font-weight="700"
+              >
+                N2
+              </text>
+              <rect
+                x="254"
+                y="84"
+                width="32"
+                height="32"
+                fill="#fff"
+                stroke="#1a1a1a"
+                stroke-width="2"
+              />
+              <text
+                x="270"
+                y="104"
+                font-size="9"
+                fill="#1a1a1a"
+                text-anchor="middle"
+                font-weight="700"
+              >
+                N3
+              </text>
+              <text
+                x="250"
+                y="125"
+                font-size="8"
+                fill="#999"
+                text-anchor="middle"
+                font-family="var(--mono)"
+              >
+                T-branch stubs ≤ 30 m at 500 kbit/s
+              </text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════ DIVIDER ════════ -->
+    <div class="divider"></div>
+
+    <!-- ════════ PROTOCOL STACK ════════ -->
+    <section class="dark" id="protocol">
+      <div class="container">
+        <div class="section-label reveal">
+          <span class="num">03</span><span class="line"></span
+          ><span class="txt">Protocol Stack</span>
+        </div>
+        <div class="grid-2">
+          <div>
+            <h2 class="t-big reveal">
+              IP all the<br />way <span class="t-accent">down.</span>
+            </h2>
+            <p
+              class="t-mid reveal"
+              style="
+                margin-top: 1rem;
+                color: rgba(255, 255, 255, 0.5);
+                max-width: 40ch;
+              "
+            >
+              Every node speaks real IPv4/IPv6 over a lightweight UDP transport.
+              MQTT sits on top — the same protocol Home Assistant already uses.
+            </p>
+            <p
+              class="t-mid reveal"
+              style="
+                margin-top: 1rem;
+                color: rgba(255, 255, 255, 0.5);
+                max-width: 40ch;
+              "
+            >
+              Click each layer to explore.
+            </p>
+          </div>
+          <div class="reveal">
+            <div class="stack">
+              <div class="stack-layer" data-layer="5">
+                <span class="layer-n">L5</span>
+                <span class="layer-name">Application</span>
+                <span class="layer-tech">MQTT 3.1.1</span>
+                <span class="expand-icon">+</span>
+                <div class="layer-detail">
+                  MQTT native on every node. The controller runs an embedded
+                  broker that bridges to HA. Topic structure:
+                  <code style="color: var(--accent)"
+                    >ohb/&lt;segment&gt;/&lt;node&gt;/&lt;component&gt;/&lt;entity&gt;/state</code
+                  >. HA auto-discovery payloads published on boot.
+                </div>
+              </div>
+              <div class="stack-layer" data-layer="4">
+                <span class="layer-n">L4</span>
+                <span class="layer-name">Transport</span>
+                <span class="layer-tech">UDP Lite</span>
+                <span class="expand-icon">+</span>
+                <div class="layer-detail">
+                  Minimal 8-byte UDP header. Well-known ports: 1883 (MQTT), 5353
+                  (mDNS), 4840 (OHB mgmt). No TCP on-bus — the controller
+                  proxies TCP from Ethernet.
+                </div>
+              </div>
+              <div class="stack-layer" data-layer="3">
+                <span class="layer-n">L3</span>
+                <span class="layer-name">Network</span>
+                <span class="layer-tech">IPv4 / IPv6</span>
+                <span class="expand-icon">+</span>
+                <div class="layer-detail">
+                  Private IPv4:
+                  <code style="color: var(--accent)"
+                    >10.187.{segment}.{node}/16</code
+                  >. IPv6 link-local auto-derived. Controller acts as gateway.
+                  MTU 1024 bytes. No fragmentation on-bus.
+                </div>
+              </div>
+              <div class="stack-layer" data-layer="2">
+                <span class="layer-n">L2</span>
+                <span class="layer-name">Data Link</span>
+                <span class="layer-tech">HDLC / CSMA-CA</span>
+                <span class="expand-icon">+</span>
+                <div class="layer-detail">
+                  HDLC-like framing with 0x7E delimiters, byte-stuffing,
+                  CRC-16/CCITT. CSMA/CA with 4 priority levels. Optional
+                  token-passing for deterministic &lt; 10 ms cycle. Link-layer
+                  ACK within 2 ms, 3 retries.
+                </div>
+              </div>
+              <div class="stack-layer" data-layer="1">
+                <span class="layer-n">L1</span>
+                <span class="layer-name">Physical</span>
+                <span class="layer-tech">RS-485</span>
+                <span class="expand-icon">+</span>
+                <div class="layer-detail">
+                  RS-485 differential half-duplex. 500 kbit/s default (250k
+                  long-range, 1M short-range). NRZ 8N1 encoding. 120 Ω
+                  termination. ±15 kV ESD protection. 1 000 m max at 500k.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Frame format -->
+        <h3 class="t-small reveal" style="margin-top: 5rem; color: var(--mid)">
+          Frame Format
+        </h3>
+        <div class="frame-visual reveal" style="margin-top: 1rem">
+          <div class="frame-field highlight">
+            <div class="fname">FLAG</div>
+            <div class="fsize">1 B</div>
+            <div class="fhex">0x7E</div>
+          </div>
+          <div class="frame-field">
+            <div class="fname">DEST</div>
+            <div class="fsize">1 B</div>
+            <div class="fhex">addr</div>
+          </div>
+          <div class="frame-field">
+            <div class="fname">SRC</div>
+            <div class="fsize">1 B</div>
+            <div class="fhex">addr</div>
+          </div>
+          <div class="frame-field">
+            <div class="fname">CTRL</div>
+            <div class="fsize">1 B</div>
+            <div class="fhex">type+pri</div>
+          </div>
+          <div class="frame-field">
+            <div class="fname">LENGTH</div>
+            <div class="fsize">2 B</div>
+            <div class="fhex">big-end</div>
+          </div>
+          <div class="frame-field" style="flex: 2">
+            <div class="fname">PAYLOAD</div>
+            <div class="fsize">0–1024 B</div>
+            <div class="fhex">IP datagram</div>
+          </div>
+          <div class="frame-field">
+            <div class="fname">CRC-16</div>
+            <div class="fsize">2 B</div>
+            <div class="fhex">CCITT</div>
+          </div>
+          <div class="frame-field highlight">
+            <div class="fname">FLAG</div>
+            <div class="fsize">1 B</div>
+            <div class="fhex">0x7E</div>
+          </div>
+        </div>
+        <p
+          class="t-mono reveal"
+          style="color: rgba(255, 255, 255, 0.35); margin-top: 0.5rem"
+        >
+          Max frame: 1 033 bytes before byte-stuffing &nbsp;|&nbsp; HDLC escape:
+          0x7E → 0x7D 0x5E
+        </p>
+      </div>
+    </section>
+
+    <!-- ════════ DIVIDER ════════ -->
+    <div class="divider reverse"></div>
+
+    <!-- ════════ MQTT / HA INTEGRATION ════════ -->
+    <section>
+      <div class="container">
+        <div class="section-label reveal">
+          <span class="num">04</span><span class="line"></span
+          ><span class="txt">Home Assistant Integration</span>
+        </div>
+        <div class="grid-2">
+          <div>
+            <h2 class="t-big reveal">
+              Plug in.<br /><span class="t-accent">Discover.</span
+              ><br />Automate.
+            </h2>
+            <p
+              class="t-mid reveal"
+              style="margin-top: 1rem; color: #666; max-width: 40ch"
+            >
+              OHB devices publish MQTT discovery payloads the moment they join
+              the bus. Zero custom integrations — it uses what HA already has.
+            </p>
+          </div>
+          <div class="reveal">
+            <div
+              style="
+                background: var(--black);
+                padding: 1.5rem 2rem;
+                font-family: var(--mono);
+                font-size: 0.72rem;
+                line-height: 1.7;
+                color: rgba(255, 255, 255, 0.7);
+                overflow-x: auto;
+                white-space: pre;
+              "
+            >
+              { <span style="color: var(--accent)">"name"</span>: "Kitchen
+              Ceiling Light",
+              <span style="color: var(--accent)">"unique_id"</span>:
+              "ohb_1_0A_light_kitchen",
+              <span style="color: var(--accent)">"command_topic"</span>:
+              "ohb/1/0A/light/kitchen/set",
+              <span style="color: var(--accent)">"state_topic"</span>:
+              "ohb/1/0A/light/kitchen/state",
+              <span style="color: var(--accent)">"schema"</span>: "json",
+              <span style="color: var(--accent)">"brightness"</span>: true,
+              <span style="color: var(--accent)">"device"</span>: {
+              <span style="color: var(--accent)">"identifiers"</span>:
+              ["ohb_1_0A"], <span style="color: var(--accent)">"name"</span>:
+              "OHB Switch Module 0A",
+              <span style="color: var(--accent)">"model"</span>: "OHB-SW4",
+              <span style="color: var(--accent)">"manufacturer"</span>:
+              "OpenHomeBus" } }
+            </div>
+          </div>
+        </div>
+        <!-- Feature cards -->
+        <div class="grid-4 reveal" style="margin-top: 3rem">
+          <div class="spec-card">
+            <h3>MQTT Native</h3>
+            <p>
+              Embedded broker on the controller bridges to your HA broker.
+              Standard MQTT 3.1.1.
+            </p>
+          </div>
+          <div class="spec-card">
+            <h3>OTA Updates</h3>
+            <p>
+              Firmware delivered over MQTT in signed, CRC-verified chunks.
+              Ed25519 signature validation.
+            </p>
+          </div>
+          <div class="spec-card">
+            <h3>Commissioning</h3>
+            <p>
+              Dedicated HA add-on. Press button on device, name it in the UI.
+              Zero-code setup.
+            </p>
+          </div>
+          <div class="spec-card">
+            <h3>Bus Diagnostics</h3>
+            <p>
+              Live voltage map, signal quality, error counters, utilization
+              graph — all in your HA dashboard.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════ SECURITY ════════ -->
+    <section class="off">
+      <div class="container">
+        <div class="section-label reveal">
+          <span class="num">05</span><span class="line"></span
+          ><span class="txt">Security</span>
+        </div>
+        <h2 class="t-big reveal">
+          Encrypted<br />by <span class="t-accent">default.</span>
+        </h2>
+        <div class="badge-row reveal" style="margin-top: 2rem">
+          <div class="badge">
+            <div class="b-icon">E</div>
+            AES-128-CCM per-frame encryption
+          </div>
+          <div class="badge">
+            <div class="b-icon">K</div>
+            Pre-shared key provisioning
+          </div>
+          <div class="badge">
+            <div class="b-icon">R</div>
+            Replay protection (monotonic counter)
+          </div>
+          <div class="badge">
+            <div class="b-icon">S</div>
+            Ed25519 firmware signing
+          </div>
+          <div class="badge">
+            <div class="b-icon">H</div>
+            Hardware secure element (ATECC608)
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════ DIVIDER ════════ -->
+    <div class="divider from-off"></div>
+
+    <!-- ════════ HARDWARE ════════ -->
+    <section class="dark" id="hardware">
+      <div class="container">
+        <div class="section-label reveal">
+          <span class="num">06</span><span class="line"></span
+          ><span class="txt">Reference Hardware</span>
+        </div>
+        <h2 class="t-big reveal" style="margin-bottom: 3rem">
+          Open <span class="t-accent">hardware.</span><br />Real prices.
+        </h2>
+        <div class="grid-3">
+          <div class="hw-card reveal">
+            <div class="hw-name">Controller</div>
+            <h3>OHB Line Master</h3>
+            <ul class="hw-specs">
+              <li><span>MCU</span> — ESP32-S3 / STM32H7</li>
+              <li><span>RAM</span> — 512 KB+</li>
+              <li><span>Flash</span> — 8 MB</li>
+              <li><span>Ethernet</span> — W5500 / LAN8720</li>
+              <li><span>RS-485</span> — ISO3082 (isolated)</li>
+              <li><span>USB-C</span> — Debug + Config</li>
+              <li><span>Mount</span> — 4 DIN units (72 mm)</li>
+            </ul>
+            <div class="hw-price">~€15</div>
+          </div>
+          <div class="hw-card reveal reveal-delay-1">
+            <div class="hw-name">I/O Module</div>
+            <h3>OHB-SW4</h3>
+            <ul class="hw-specs">
+              <li><span>MCU</span> — STM32G0 / RP2040</li>
+              <li><span>RAM</span> — 64 KB+</li>
+              <li><span>RS-485</span> — SP3485</li>
+              <li><span>I/O</span> — 4× DI, 4× Relay</li>
+              <li><span>Alt</span> — 4× 0-10V / PWM</li>
+              <li><span>Power</span> — 48V → 3.3V DC-DC</li>
+              <li><span>Mount</span> — 2 DIN units (36 mm)</li>
+            </ul>
+            <div class="hw-price">~€5</div>
+          </div>
+          <div class="hw-card reveal reveal-delay-2">
+            <div class="hw-name">Sensor</div>
+            <h3>OHB Flush-Mount</h3>
+            <ul class="hw-specs">
+              <li><span>MCU</span> — STM32G0 / ATtiny3227</li>
+              <li><span>RS-485</span> — MAX3485</li>
+              <li><span>Temp</span> — SHT40</li>
+              <li><span>Motion</span> — PIR</li>
+              <li><span>Light</span> — Ambient sensor</li>
+              <li><span>Power</span> — &lt; 50 mW</li>
+              <li><span>Size</span> — Behind switch plate</li>
+            </ul>
+            <div class="hw-price">~€4</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider reverse"></div>
+
+    <!-- ════════ COMPARISON ════════ -->
+    <section id="compare">
+      <div class="container">
+        <div class="section-label reveal">
+          <span class="num">07</span><span class="line"></span
+          ><span class="txt">Comparison</span>
+        </div>
+        <h2 class="t-big reveal">
+          How it<br /><span class="t-accent">stacks up.</span>
+        </h2>
+        <div class="reveal" style="overflow-x: auto">
+          <table class="comp-table">
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>KNX TP</th>
+                <th>DALI-2</th>
+                <th>Modbus RTU</th>
+                <th class="ohb-col">OpenHomeBus</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Voltage</td>
+                <td>29 V DC</td>
+                <td>16 V DC</td>
+                <td>External</td>
+                <td class="ohb-col">48 V DC</td>
+              </tr>
+              <tr>
+                <td>Data Rate</td>
+                <td>9.6 kbit/s</td>
+                <td>2.4 kbit/s</td>
+                <td>115 kbit/s</td>
+                <td class="ohb-col">500 kbit/s</td>
+              </tr>
+              <tr>
+                <td>Max Length</td>
+                <td>1 000 m</td>
+                <td>300 m</td>
+                <td>1 200 m</td>
+                <td class="ohb-col">1 000 m</td>
+              </tr>
+              <tr>
+                <td>Protocol</td>
+                <td>Proprietary</td>
+                <td>Proprietary</td>
+                <td>Open (serial)</td>
+                <td class="ohb-col">Open, IP-native</td>
+              </tr>
+              <tr>
+                <td>HA Integration</td>
+                <td>Via gateway</td>
+                <td>Via gateway</td>
+                <td>Via gateway</td>
+                <td class="ohb-col">Native MQTT</td>
+              </tr>
+              <tr>
+                <td>Device Cost</td>
+                <td>€€€</td>
+                <td>€€</td>
+                <td>€</td>
+                <td class="ohb-col">€ (open BOM)</td>
+              </tr>
+              <tr>
+                <td>Commissioning</td>
+                <td>ETS (paid)</td>
+                <td>DALI tools</td>
+                <td>Manual</td>
+                <td class="ohb-col">Free HA add-on</td>
+              </tr>
+              <tr>
+                <td>IP Support</td>
+                <td>KNXnet/IP</td>
+                <td>No</td>
+                <td>No</td>
+                <td class="ohb-col">Native</td>
+              </tr>
+              <tr>
+                <td>Bus Power</td>
+                <td>Limited</td>
+                <td>Limited</td>
+                <td>No</td>
+                <td class="ohb-col">2 W / node</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════ ROADMAP ════════ -->
+    <section class="off" id="roadmap">
+      <div class="container">
+        <div class="section-label reveal">
+          <span class="num">08</span><span class="line"></span
+          ><span class="txt">Roadmap</span>
+        </div>
+        <h2 class="t-big reveal" style="margin-bottom: 3rem">
+          From concept<br />to <span class="t-accent">ecosystem.</span>
+        </h2>
+        <div class="roadmap reveal">
+          <div class="phase">
+            <div class="phase-label">Phase 1 — Core</div>
+            <h4>MVP</h4>
+            <ul>
+              <li>4-wire bus, 48 V, RS-485 @ 500 kbit/s</li>
+              <li>Controller + Ethernet + MQTT</li>
+              <li>Switch, dimmer, sensor nodes</li>
+              <li>HA add-on for commissioning</li>
+            </ul>
+          </div>
+          <div class="phase">
+            <div class="phase-label">Phase 2 — Ecosystem</div>
+            <h4>Expand</h4>
+            <ul>
+              <li>Multi-segment repeater/router</li>
+              <li>Wireless bridge (Thread/Zigbee)</li>
+              <li>Energy metering node</li>
+              <li>Outdoor IP67 enclosures</li>
+            </ul>
+          </div>
+          <div class="phase">
+            <div class="phase-label">Phase 3 — Advanced</div>
+            <h4>Scale</h4>
+            <ul>
+              <li>Bus-level multicast groups</li>
+              <li>Real-time HVAC PID (&lt; 1 ms jitter)</li>
+              <li>Matter protocol bridge</li>
+              <li>Power negotiation (up to 10 W)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════ SPECS SUMMARY ════════ -->
+    <section>
+      <div class="container">
+        <div class="section-label reveal">
+          <span class="num">09</span><span class="line"></span
+          ><span class="txt">Key Specifications</span>
+        </div>
+        <div class="grid-2">
+          <div>
+            <h2 class="t-big reveal">
+              All the<br /><span class="t-accent">numbers.</span>
+            </h2>
+          </div>
+          <div class="reveal">
+            <table
+              style="width: 100%; border-collapse: collapse; font-size: 0.82rem"
+            >
+              <tr>
+                <td
+                  style="
+                    padding: 0.55rem 0;
+                    color: var(--mid);
+                    border-bottom: 1px solid var(--ghost);
+                  "
+                >
+                  Bus Wires
+                </td>
+                <td
+                  style="
+                    padding: 0.55rem 0;
+                    font-weight: 700;
+                    text-align: right;
+                    border-bottom: 1px solid var(--ghost);
+                  "
+                >
+                  4 (V+, GND, Data A, Data B)
+                </td>
+              </tr>
+              <tr>
+                <td
+                  style="
+                    padding: 0.55rem 0;
+                    color: var(--mid);
+                    border-bottom: 1px solid var(--ghost);
+                  "
+                >
+                  Bus Voltage
+                </td>
+                <td
+                  style="
+                    padding: 0.55rem 0;
+                    font-weight: 700;
+                    text-align: right;
+                    border-bottom: 1px solid var(--ghost);
+                  "
+                >
+                  48 V DC (36–57 V)
+                </td>
+              </tr>
+              <tr>
+                <td
+                  style="
+                    padding: 0.55rem 0;
+                    color: var(--mid);
+                    border-bottom: 1px solid var(--ghost);
+                  "
+                >
+                  Power / Node
+                </td>
+                <td
+                  style="
+                    padding: 0.55rem 0;
+                    font-weight: 700;
+                    text-align: right;
+                    border-bottom: 1px solid var(--ghost);
+                  "
+                >
+                  ≤ 2 W bus-powered
+                </td>
+              </tr>
+              <tr>
+                <td
+                  style="
+                    padding: 0.55rem 0;
+                    color: var(--mid);
+                    border-bottom: 1px solid var(--ghost);
+                  "
+                >
+                  Data Rate
+                </td>
+                <td
+                  style="
+                    padding: 0.55rem 0;
+                    font-weight: 700;
+                    text-align: right;
+                    border-bottom: 1px solid var(--ghost);
+                  "
+                >
+                  500 kbit/s
+                </td>
+              </tr>
+              <tr>
+                <td
+                  style="
+                    padding: 0.55rem 0;
+                    color: var(--mid);
+                    border-bottom: 1px solid var(--ghost);
+                  "
+                >
+                  Max Segment
+                </td>
+                <td
+                  style="
+                    padding: 0.55rem 0;
+                    font-weight: 700;
+                    text-align: right;
+                    border-bottom: 1px solid var(--ghost);
+                  "
+                >
+                  1 000 m
+                </td>
+              </tr>
+              <tr>
+                <td
+                  style="
+                    padding: 0.55rem 0;
+                    color: var(--mid);
+                    border-bottom: 1px solid var(--ghost);
+                  "
+                >
+                  Max Nodes
+                </td>
+                <td
+                  style="
+                    padding: 0.55rem 0;
+                    font-weight: 700;
+                    text-align: right;
+                    border-bottom: 1px solid var(--ghost);
+                  "
+                >
+                  256 / segment
+                </td>
+              </tr>
+              <tr>
+                <td
+                  style="
+                    padding: 0.55rem 0;
+                    color: var(--mid);
+                    border-bottom: 1px solid var(--ghost);
+                  "
+                >
+                  Protocol
+                </td>
+                <td
+                  style="
+                    padding: 0.55rem 0;
+                    font-weight: 700;
+                    text-align: right;
+                    border-bottom: 1px solid var(--ghost);
+                  "
+                >
+                  IPv4/IPv6 + UDP + MQTT
+                </td>
+              </tr>
+              <tr>
+                <td
+                  style="
+                    padding: 0.55rem 0;
+                    color: var(--mid);
+                    border-bottom: 1px solid var(--ghost);
+                  "
+                >
+                  Switch Latency
+                </td>
+                <td
+                  style="
+                    padding: 0.55rem 0;
+                    font-weight: 700;
+                    text-align: right;
+                    border-bottom: 1px solid var(--ghost);
+                  "
+                >
+                  &lt; 5 ms
+                </td>
+              </tr>
+              <tr>
+                <td
+                  style="
+                    padding: 0.55rem 0;
+                    color: var(--mid);
+                    border-bottom: 1px solid var(--ghost);
+                  "
+                >
+                  Node BOM
+                </td>
+                <td
+                  style="
+                    padding: 0.55rem 0;
+                    font-weight: 700;
+                    text-align: right;
+                    border-bottom: 1px solid var(--ghost);
+                  "
+                >
+                  &lt; €5
+                </td>
+              </tr>
+              <tr>
+                <td
+                  style="
+                    padding: 0.55rem 0;
+                    color: var(--mid);
+                    border-bottom: 1px solid var(--ghost);
+                  "
+                >
+                  Controller BOM
+                </td>
+                <td
+                  style="
+                    padding: 0.55rem 0;
+                    font-weight: 700;
+                    text-align: right;
+                    border-bottom: 1px solid var(--ghost);
+                  "
+                >
+                  ~€15
+                </td>
+              </tr>
+              <tr>
+                <td style="padding: 0.55rem 0; color: var(--mid)">Firmware</td>
+                <td
+                  style="
+                    padding: 0.55rem 0;
+                    font-weight: 700;
+                    text-align: right;
+                  "
+                >
+                  Open-source C / Zephyr / ESP-IDF
+                </td>
+              </tr>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════ CTA ════════ -->
+    <section class="cta">
+      <div class="container">
+        <h2 class="t-big reveal">
+          Ready to build<br />the <span class="t-accent">open bus?</span>
+        </h2>
+        <p class="t-mid reveal">
+          OpenHomeBus is an open community project. Contributions, feedback, and
+          pull requests are welcome.
+        </p>
+        <div class="reveal">
+          <a class="btn primary" href="#" style="margin-right: 1rem"
+            >View on GitHub</a
+          >
+          <a class="btn" href="#physical">Read the Spec</a>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="container">
+        OpenHomeBus — Open-Source Building Automation &nbsp;|&nbsp; Concept v0.1
+        &nbsp;|&nbsp; 2026
+      </div>
+    </footer>
+
+    <!-- ════════ SCRIPTS ════════ -->
+    <script>
+      // ── Scroll Reveal ──
+      const reveals = document.querySelectorAll(".reveal");
+      const revealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) {
+              e.target.classList.add("visible");
+              revealObserver.unobserve(e.target);
+            }
+          });
+        },
+        { threshold: 0.12, rootMargin: "0px 0px -40px 0px" },
+      );
+      reveals.forEach((el) => revealObserver.observe(el));
+
+      // ── Protocol stack accordion ──
+      document.querySelectorAll(".stack-layer").forEach((layer) => {
+        layer.addEventListener("click", () => {
+          const wasOpen = layer.classList.contains("open");
+          document
+            .querySelectorAll(".stack-layer")
+            .forEach((l) => l.classList.remove("open"));
+          if (!wasOpen) layer.classList.add("open");
+        });
+      });
+
+      // ── Topology tabs ──
+      document.querySelectorAll(".topo-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          document
+            .querySelectorAll(".topo-tab")
+            .forEach((t) => t.classList.remove("active"));
+          tab.classList.add("active");
+          const id = tab.dataset.topo;
+          document
+            .querySelectorAll(".topo-canvas svg")
+            .forEach((svg) => svg.classList.add("hidden"));
+          document.getElementById("topo-" + id).classList.remove("hidden");
+        });
+      });
+
+      // ── Nav hide on scroll down ──
+      let lastScroll = 0;
+      const nav = document.querySelector("nav");
+      window.addEventListener(
+        "scroll",
+        () => {
+          const st = window.pageYOffset;
+          nav.style.transform =
+            st > lastScroll && st > 100 ? "translateY(-100%)" : "translateY(0)";
+          lastScroll = st;
+        },
+        { passive: true },
+      );
+
+      // ── Frame field hover highlight ──
+      document.querySelectorAll(".frame-field").forEach((f) => {
+        f.addEventListener("mouseenter", () => f.classList.add("highlight"));
+        f.addEventListener("mouseleave", () => {
+          if (!f.querySelector(".fhex")?.textContent.includes("0x7E"))
+            f.classList.remove("highlight");
+        });
+      });
+    </script>
+  </body>
+</html>
